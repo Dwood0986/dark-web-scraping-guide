@@ -307,6 +307,9 @@ See [SAFETY.md](SAFETY.md) for detailed sock puppet and persona management guida
 3. **Don't download files** - High malware risk
 4. **Clear browser data** - Regularly clear cookies and cache
 5. **Use dedicated machine** - Ideally a separate device for dark web research
+6. **Keep the interface local** - Robin's web UI has no login; publish its port
+   only on `127.0.0.1` (see [INSTALLATION.md](INSTALLATION.md#run-robin)) so
+   nobody else on your network can run searches as you
 
 ---
 

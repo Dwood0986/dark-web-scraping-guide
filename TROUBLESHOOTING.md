@@ -232,8 +232,11 @@ kill -9 PID
 Edit `docker-compose.yml`:
 ```yaml
 ports:
-  - "8502:8501"  # Changed from 8501:8501
+  - "127.0.0.1:8502:8501"  # Changed from 127.0.0.1:8501:8501
 ```
+
+Keep the `127.0.0.1:` prefix - without it Docker publishes the unauthenticated
+web interface on every network interface.
 
 Then access Robin at `http://localhost:8502`.
 
@@ -252,9 +255,10 @@ Then access Robin at `http://localhost:8502`.
 
 **1. Verify API Key Format**
 
-Check your `.env` file:
+Check the *prefix* of the configured key without dumping the whole secret into
+your terminal scrollback:
 ```bash
-cat .env
+grep -o '^[A-Z_]*=.\{0,7\}' .env
 ```
 
 **OpenAI keys** should start with:
@@ -319,10 +323,14 @@ Ensure you have available credits on your AI provider account:
 ollama list
 ```
 
-If not installed:
+If not installed, download the installer, read it, then run it - piping a remote
+script straight into a shell executes whatever the server returns, with no
+chance to inspect it:
 ```bash
 # Install from https://ollama.ai/
-curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://ollama.com/install.sh -o ollama-install.sh
+less ollama-install.sh    # review before executing
+sh ollama-install.sh
 ```
 
 **2. Check Ollama Base URL**
@@ -396,8 +404,11 @@ docker ps
 
 Look at the PORTS column:
 ```
-0.0.0.0:8501->8501/tcp
+127.0.0.1:8501->8501/tcp
 ```
+
+If it reads `0.0.0.0:8501->8501/tcp` instead, the interface is reachable from
+your whole network. Recreate the container with `-p 127.0.0.1:8501:8501`.
 
 **4. WSL Users (Windows)**
 
@@ -618,7 +629,7 @@ Make sure you have:
 - [ ] Docker installed and running
 - [ ] Tor installed
 - [ ] Valid API key in `.env`
-- [ ] Correct port mapping
+- [ ] Correct port mapping, bound to `127.0.0.1`
 - [ ] Internet connection
 - [ ] VPN connected (recommended)
 
