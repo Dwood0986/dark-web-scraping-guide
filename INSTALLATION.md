@@ -131,7 +131,7 @@ cp .env.example .env
 
 ### Step 2: View the Template
 
-Check what's inside:
+Check what's inside the *example* file (never `cat .env` itself once it holds a real key - that writes the secret to your terminal scrollback and, if you use shell history search, makes it easy to leak):
 
 ```bash
 cat .env.example
@@ -193,6 +193,15 @@ In nano:
 
 **Security Note:** Never commit your `.env` file to Git or share it publicly. Your API keys should remain private.
 
+Confirm `.env` is ignored before your first commit, and lock down its permissions:
+
+```bash
+git check-ignore -v .env    # should print the matching .gitignore rule
+chmod 600 .env
+```
+
+If `git check-ignore` prints nothing, add `.env` to `.gitignore` before committing anything.
+
 ---
 
 ## Build Docker Container
@@ -230,11 +239,27 @@ Or use the docker run command if docker-compose isn't available:
 ```bash
 docker run -d \
   --name robin \
-  -p 8501:8501 \
-  -v $(pwd):/app \
+  -p 127.0.0.1:8501:8501 \
   --env-file .env \
   robin
 ```
+
+**Security Note - bind to localhost:** `-p 8501:8501` publishes the port on
+`0.0.0.0`, i.e. every interface on your machine. Robin's Streamlit interface has
+**no authentication**, so on a shared network (coffee shop Wi-Fi, office LAN, a
+VPS) anyone who can reach your machine could drive your dark web searches and
+read your results. Always use the `127.0.0.1:` prefix so only your own machine
+can connect. The same applies in `docker-compose.yml`:
+
+```yaml
+ports:
+  - "127.0.0.1:8501:8501"
+```
+
+Note also that the `-v $(pwd):/app` bind mount shown in some walkthroughs gives
+the container write access to your whole working directory, including `.env`.
+The image already contains the application code, so omit the mount unless you
+are actively developing on Robin.
 
 **What happens next:**
 
@@ -262,6 +287,9 @@ Once Robin is running and connected to Tor:
 2. Navigate to one of:
    - `http://localhost:8501`
    - `http://localhost:8000`
+
+If you bound the port to `127.0.0.1` as recommended above, this URL only works
+from the machine running Docker - that is intended.
 
 **Which port?** Check the docker-compose output or Robin's documentation. The default is usually 8501 for Streamlit applications.
 
@@ -354,6 +382,7 @@ docker logs -f robin
 3. **Read SAFETY.md** before searching for anything
 4. **Be patient** - Tor connections are slow and can break
 5. **Keep API keys private** - Never share your .env file
+6. **Never expose Robin's port publicly** - the web interface has no login screen
 
 ---
 

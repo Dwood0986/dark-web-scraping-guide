@@ -25,6 +25,16 @@ Desktop.ini
 *.sublime-project
 *.sublime-workspace
 
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.yml
+secrets.yaml
+
 # Temporary files
 *.tmp
 *.temp
